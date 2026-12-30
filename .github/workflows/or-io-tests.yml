@@ -1,0 +1,25 @@
+name: or-io tests (fork only)
+on:
+  push:
+    branches: [or-io-tests-only]
+permissions:
+  contents: read
+jobs:
+  or-io:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_CODEGEN_BACKEND: llvm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-10-08
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: clippy or-io
+        run: cargo clippy -p or-io --all-targets -- -D warnings
+      - name: test or-io
+        run: cargo test -p or-io
